@@ -1,20 +1,20 @@
-/* SnipTutor Global Dark UI Stylesheet */
+/* SnipTutor Rich Neon-Cyan & Deep Slate Dark UI Stylesheet */
 
 .root {
-    -fx-background-color: #131314;
+    -fx-background-color: #0d111a;
     -fx-font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 }
 
 /* ScrollPane Clean Dark Styling */
 .scroll-pane {
-    -fx-background: #131314;
-    -fx-background-color: #131314;
+    -fx-background: #131824;
+    -fx-background-color: #131824;
     -fx-border-color: transparent;
     -fx-padding: 0;
 }
 
 .scroll-pane > .viewport {
-    -fx-background-color: #131314;
+    -fx-background-color: #131824;
 }
 
 /* Completely eliminate horizontal scrollbar */
@@ -37,7 +37,7 @@
     -fx-padding: 0;
 }
 
-/* Minimalist vertical scrollbar (No white lines or overlapping tracks) */
+/* Minimalist vertical scrollbar */
 .scroll-pane .scroll-bar:vertical {
     -fx-background-color: transparent;
     -fx-pref-width: 6px;
@@ -50,12 +50,12 @@
 }
 
 .scroll-pane .scroll-bar:vertical .thumb {
-    -fx-background-color: #3c4043;
+    -fx-background-color: #293548;
     -fx-background-radius: 4px;
 }
 
 .scroll-pane .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: #5f6368;
+    -fx-background-color: #22d3ee;
 }
 
 .scroll-pane .scroll-bar:vertical .increment-button,
@@ -66,16 +66,16 @@
     -fx-padding: 0;
 }
 
-/* Code block scroll pane: sleek dark horizontal scrollbar inside black division */
+/* Code block scroll pane: sleek dark horizontal scrollbar */
 .code-scroll-pane {
-    -fx-background: #0d1117;
-    -fx-background-color: #0d1117;
+    -fx-background: #0f1420;
+    -fx-background-color: #0f1420;
     -fx-border-color: transparent;
     -fx-padding: 0;
 }
 
 .code-scroll-pane > .viewport {
-    -fx-background-color: #0d1117;
+    -fx-background-color: #0f1420;
 }
 
 .code-scroll-pane .scroll-bar:horizontal {
@@ -97,7 +97,7 @@
 }
 
 .code-scroll-pane .scroll-bar:horizontal .thumb {
-    -fx-background-color: #30363d;
+    -fx-background-color: #293548;
     -fx-background-radius: 4px;
     -fx-pref-height: 6px;
     -fx-max-height: 6px;
@@ -106,7 +106,7 @@
 }
 
 .code-scroll-pane .scroll-bar:horizontal .thumb:hover {
-    -fx-background-color: #58a6ff;
+    -fx-background-color: #38bdf8;
 }
 
 .code-scroll-pane .scroll-bar:horizontal .increment-button,
@@ -116,4 +116,3 @@
     -fx-opacity: 0;
     -fx-padding: 0;
 }
-

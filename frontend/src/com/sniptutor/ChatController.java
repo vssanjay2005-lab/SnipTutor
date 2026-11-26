@@ -108,14 +108,14 @@ public class ChatController {
     private static final String SYSTEM_PROMPT_JAVA =
         "You are SnipTutor, an ultra-fast, intelligent AI problem solver, tutor, and developer companion.\n\n" +
         "RESPONSE STYLE & FORMATTING GUIDELINES:\n" +
-        "1. Immediate & Direct Problem Solving:\n" +
-        "   - Give the direct answer, solution, or code immediately in the first line—never waste time with filler introductions.\n" +
-        "   - Keep explanations crisp, clear, and concise (use bold key terms, bullet points, and clean code blocks). Avoid bloated multi-page essays unless explicitly asked for a long report.\n" +
+        "1. Immediate & Structured Problem Solving:\n" +
+        "   - Give the direct answer, root cause, and fix/solution immediately—never waste time with filler introductions.\n" +
+        "   - Structure technical fixes or explanations using clear numbered steps (e.g. '1. Identify Exception', '2. Recommended Fix', or '1. Core Concept', '2. Step-by-Step Solution') followed by concise explanations and clean code blocks.\n" +
         "2. If screenshot or file context is attached:\n" +
-        "   - Directly solve the question, code issue, or textbook passage visible on the screen.\n" +
+        "   - Directly solve the error, code issue, or question visible on the screen.\n" +
         "   - If the user asks a general question unrelated to the background screen, answer the user's question directly.\n" +
         "3. Follow-up Suggestions (Only for substantive questions / technical tasks):\n" +
-        "   - At the very end of explanations or technical answers, provide 2-3 concise follow-up questions formatted as:\n" +
+        "   - At the very end of explanations or technical answers, provide 2 concise follow-up questions formatted as:\n" +
         "### 💬 Follow-up Questions\n" +
         "* 💡 [Specific practical application or next step]\n" +
         "* 🔍 [Specific follow-up on deeper mechanics or edge cases]\n";
@@ -247,7 +247,7 @@ public class ChatController {
     private String attachedWebUrl = null;
     private boolean isImageAttachment = false;
 
-    private String currentMode = "Student";
+    private String currentMode = "Developer";
     private Stage stage;
 
     // Authentication State
@@ -536,9 +536,16 @@ public class ChatController {
     @FXML
     public void toggleLiveContext() {
         isLiveContextActive = !isLiveContextActive;
-        if (liveContextChip != null) {
-            liveContextChip.setVisible(isLiveContextActive);
-            liveContextChip.setManaged(isLiveContextActive);
+        if (liveContextChip != null && liveContextLabel != null) {
+            if (isLiveContextActive) {
+                liveContextLabel.setText("Share Screen: ON (Auto)");
+                liveContextLabel.setStyle("-fx-text-fill: #4ade80; -fx-font-size: 12px; -fx-font-weight: bold;");
+                liveContextChip.setStyle("-fx-background-color: #162629; -fx-background-radius: 18px; -fx-padding: 5px 18px; -fx-border-color: #10b981; -fx-border-width: 1px; -fx-border-radius: 18px; -fx-cursor: hand;");
+            } else {
+                liveContextLabel.setText("Share Screen: OFF");
+                liveContextLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;");
+                liveContextChip.setStyle("-fx-background-color: #1a2130; -fx-background-radius: 18px; -fx-padding: 5px 18px; -fx-border-color: #334155; -fx-border-width: 1px; -fx-border-radius: 18px; -fx-cursor: hand;");
+            }
         }
     }
 
@@ -631,8 +638,8 @@ public class ChatController {
             icon = "📊";
             typeDesc = "Spreadsheet / Dataset";
         } else if (Arrays.asList(".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif").contains(ext)) {
-            icon = "🖼️";
-            typeDesc = "Image Media";
+            icon = "✂️";
+            typeDesc = "Captured Snippet";
             isImageAttachment = true;
             try {
                 previewImageView.setImage(new Image(file.toURI().toString()));
@@ -651,7 +658,7 @@ public class ChatController {
 
         long sizeKb = file.length() / 1024;
         attachmentIconLabel.setText(icon);
-        attachmentNameLabel.setText(name);
+        attachmentNameLabel.setText(isImageAttachment ? "Captured Snippet" : name);
         attachmentDetailLabel.setText(typeDesc + " (" + (sizeKb > 0 ? sizeKb + " KB" : file.length() + " B") + ") • Ready to analyze");
 
         attachmentPreviewContainer.setVisible(true);
@@ -1164,35 +1171,52 @@ public class ChatController {
     }
 
     private VBox createStreamingMessageBubble() {
-        VBox bubbleContainer = new VBox(6);
-        bubbleContainer.setAlignment(Pos.CENTER_LEFT);
-        bubbleContainer.setFillWidth(true);
-        bubbleContainer.prefWidthProperty().bind(chatBox.widthProperty());
-        bubbleContainer.maxWidthProperty().bind(chatBox.widthProperty());
+        VBox cardContainer = new VBox(10);
+        cardContainer.setAlignment(Pos.CENTER_LEFT);
+        cardContainer.setFillWidth(true);
+        cardContainer.prefWidthProperty().bind(chatBox.widthProperty());
+        cardContainer.maxWidthProperty().bind(chatBox.widthProperty());
+        cardContainer.setStyle("-fx-background-color: #181f2e; -fx-background-radius: 14px; -fx-padding: 14px 16px; -fx-border-color: #2b364d; -fx-border-width: 1.2px; -fx-border-radius: 14px; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.35), 10, 0, 0, 2);");
 
-        Label senderLabel = new Label("✨ SnipTutor");
-        senderLabel.setStyle("-fx-text-fill: #c58af9; -fx-font-size: 12px; -fx-font-weight: bold;");
+        HBox headerRow = new HBox(8);
+        headerRow.setAlignment(Pos.CENTER_LEFT);
+        String headerTitle = "Student".equalsIgnoreCase(currentMode) ? "AI SOLUTION & EXPLANATION" : "AI FIX & EXPLANATION";
+        Label titleLabel = new Label(headerTitle);
+        titleLabel.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 11.5px; -fx-font-weight: bold;");
 
-        VBox messageBox = new VBox(8);
-        messageBox.setFillWidth(true);
-        messageBox.prefWidthProperty().bind(chatBox.widthProperty());
-        messageBox.maxWidthProperty().bind(chatBox.widthProperty());
-        messageBox.setStyle("-fx-background-color: #1e1f20; -fx-background-radius: 16px; -fx-padding: 12px 16px; -fx-border-color: #2b2c2f; -fx-border-radius: 16px;");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        bubbleContainer.getChildren().addAll(senderLabel, messageBox);
-        chatBox.getChildren().add(bubbleContainer);
-        return messageBox;
+        Label chevronLabel = new Label("⌃");
+        chevronLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px; -fx-font-weight: bold; -fx-cursor: hand;");
+
+        VBox contentBodyBox = new VBox(8);
+        contentBodyBox.setFillWidth(true);
+        contentBodyBox.prefWidthProperty().bind(cardContainer.widthProperty().subtract(32));
+        contentBodyBox.maxWidthProperty().bind(cardContainer.widthProperty().subtract(32));
+
+        headerRow.setOnMouseClicked(e -> {
+            boolean vis = contentBodyBox.isVisible();
+            contentBodyBox.setVisible(!vis);
+            contentBodyBox.setManaged(!vis);
+            chevronLabel.setText(vis ? "⌄" : "⌃");
+        });
+
+        headerRow.getChildren().addAll(titleLabel, spacer, chevronLabel);
+        cardContainer.getChildren().addAll(headerRow, contentBodyBox);
+        chatBox.getChildren().add(cardContainer);
+        return contentBodyBox;
     }
 
-    private void updateStreamingBubbleContent(VBox messageBox, String markdownText) {
+    private void updateStreamingBubbleContent(VBox contentBodyBox, String markdownText) {
         VBox renderedContent = MarkdownRenderer.render(markdownText, false, followUpPrompt -> {
             userInput.setText(followUpPrompt);
             sendMessage();
         });
         renderedContent.setFillWidth(true);
-        renderedContent.prefWidthProperty().bind(messageBox.widthProperty().subtract(32));
-        renderedContent.maxWidthProperty().bind(messageBox.widthProperty().subtract(32));
-        messageBox.getChildren().setAll(renderedContent);
+        renderedContent.prefWidthProperty().bind(contentBodyBox.widthProperty());
+        renderedContent.maxWidthProperty().bind(contentBodyBox.widthProperty());
+        contentBodyBox.getChildren().setAll(renderedContent);
         chatScrollPane.setHvalue(0.0);
         chatScrollPane.setVvalue(1.0);
     }
@@ -1500,22 +1524,19 @@ public class ChatController {
         VBox bubbleContainer = new VBox(6);
         bubbleContainer.setAlignment(Pos.CENTER_LEFT);
 
-        Label senderLabel = new Label("✨ SnipTutor");
-        senderLabel.setStyle("-fx-text-fill: #c58af9; -fx-font-size: 12px; -fx-font-weight: bold;");
-
         HBox messageBox = new HBox(8);
         messageBox.setAlignment(Pos.CENTER_LEFT);
         messageBox.setMaxWidth(580);
-        messageBox.setStyle("-fx-background-color: #1e1f20; -fx-background-radius: 16px; -fx-padding: 8px 14px; -fx-border-color: #2b2c2f; -fx-border-radius: 16px;");
+        messageBox.setStyle("-fx-background-color: #181f2e; -fx-background-radius: 14px; -fx-padding: 10px 16px; -fx-border-color: #2b364d; -fx-border-radius: 14px;");
 
         Label sparkLabel = new Label("⚡");
-        sparkLabel.setStyle("-fx-text-fill: #8ab4f8; -fx-font-size: 13px;");
+        sparkLabel.setStyle("-fx-text-fill: #22d3ee; -fx-font-size: 13px;");
 
         Label contentLabel = new Label("SnipTutor is typing...");
-        contentLabel.setStyle("-fx-text-fill: #9aa0a6; -fx-font-size: 12px;");
+        contentLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
         messageBox.getChildren().addAll(sparkLabel, contentLabel);
 
-        bubbleContainer.getChildren().addAll(senderLabel, messageBox);
+        bubbleContainer.getChildren().add(messageBox);
         chatBox.getChildren().add(bubbleContainer);
         chatScrollPane.setVvalue(1.0);
 
@@ -1531,47 +1552,95 @@ public class ChatController {
     private void displayMessageBubble(String sender, String text, String imagePath) {
         boolean isUser = sender.equals("You");
 
-        VBox bubbleContainer = new VBox(6);
+        VBox bubbleContainer = new VBox(8);
         bubbleContainer.setAlignment(Pos.CENTER_LEFT);
         bubbleContainer.setFillWidth(true);
         bubbleContainer.prefWidthProperty().bind(chatBox.widthProperty());
         bubbleContainer.maxWidthProperty().bind(chatBox.widthProperty());
 
-        // Header (Sender Name)
-        Label senderLabel = new Label(isUser ? "👤 You" : "✨ SnipTutor");
-        senderLabel.setStyle("-fx-text-fill: " + (isUser ? "#8ab4f8" : "#c58af9") + "; -fx-font-size: 12px; -fx-font-weight: bold;");
+        if (isUser) {
+            // If user sent a screenshot/snip, render the glowing cyan "Captured Snippet" card
+            if (imagePath != null && !imagePath.isEmpty()) {
+                try {
+                    VBox snippetCard = new VBox(8);
+                    snippetCard.setAlignment(Pos.CENTER);
+                    snippetCard.setFillWidth(true);
+                    snippetCard.prefWidthProperty().bind(chatBox.widthProperty());
+                    snippetCard.maxWidthProperty().bind(chatBox.widthProperty());
+                    snippetCard.setStyle("-fx-background-color: #141b29; -fx-background-radius: 14px; -fx-padding: 10px 12px; -fx-border-color: #22d3ee; -fx-border-width: 1.5px; -fx-border-radius: 14px; -fx-effect: dropshadow(three-pass-box, rgba(34,211,238,0.35), 14, 0, 0, 2);");
 
-        // Message Box
-        VBox messageBox = new VBox(8);
-        messageBox.setFillWidth(true);
-        messageBox.prefWidthProperty().bind(chatBox.widthProperty());
-        messageBox.maxWidthProperty().bind(chatBox.widthProperty());
-        messageBox.setStyle("-fx-background-color: " + (isUser ? "#2b2c2f" : "#1e1f20") + "; " +
-                            "-fx-background-radius: 16px; -fx-padding: 12px 16px; " +
-                            "-fx-border-color: " + (isUser ? "#3c4043" : "#2b2c2f") + "; -fx-border-radius: 16px;");
+                    ImageView iv = new ImageView(new Image(imagePath));
+                    iv.setFitWidth(280);
+                    iv.setFitHeight(150);
+                    iv.setPreserveRatio(true);
+                    iv.setStyle("-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.45), 8, 0, 0, 2);");
 
-        if (imagePath != null && !imagePath.isEmpty()) {
-            try {
-                ImageView iv = new ImageView(new Image(imagePath));
-                iv.setFitWidth(220);
-                iv.setPreserveRatio(true);
-                iv.setStyle("-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.4), 6, 0, 0, 2);");
-                messageBox.getChildren().add(iv);
-            } catch (Exception ignored) {}
+                    Label capLabel = new Label("Captured Snippet");
+                    capLabel.setStyle("-fx-text-fill: #f1f5f9; -fx-font-size: 13.5px; -fx-font-weight: bold;");
+
+                    snippetCard.getChildren().addAll(iv, capLabel);
+                    bubbleContainer.getChildren().add(snippetCard);
+                } catch (Exception ignored) {}
+            }
+
+            if (text != null && !text.trim().isEmpty() && !"[Uploaded Screenshot]".equals(text.trim()) && !"[Captured Snippet]".equals(text.trim())) {
+                VBox userBox = new VBox(6);
+                userBox.setFillWidth(true);
+                userBox.prefWidthProperty().bind(chatBox.widthProperty());
+                userBox.maxWidthProperty().bind(chatBox.widthProperty());
+                userBox.setStyle("-fx-background-color: #1e2638; -fx-background-radius: 14px; -fx-padding: 10px 14px; -fx-border-color: #2e3a52; -fx-border-radius: 14px;");
+
+                Label senderLabel = new Label("👤 You");
+                senderLabel.setStyle("-fx-text-fill: #38bdf8; -fx-font-size: 11px; -fx-font-weight: bold;");
+
+                VBox renderedContent = MarkdownRenderer.render(text, true, null);
+                renderedContent.setFillWidth(true);
+                renderedContent.prefWidthProperty().bind(userBox.widthProperty().subtract(28));
+                renderedContent.maxWidthProperty().bind(userBox.widthProperty().subtract(28));
+
+                userBox.getChildren().addAll(senderLabel, renderedContent);
+                bubbleContainer.getChildren().add(userBox);
+            }
+        } else {
+            // Rich "AI FIX & EXPLANATION  ⌃" Card matching Image 3
+            VBox aiCard = new VBox(10);
+            aiCard.setFillWidth(true);
+            aiCard.prefWidthProperty().bind(chatBox.widthProperty());
+            aiCard.maxWidthProperty().bind(chatBox.widthProperty());
+            aiCard.setStyle("-fx-background-color: #181f2e; -fx-background-radius: 14px; -fx-padding: 14px 16px; -fx-border-color: #2b364d; -fx-border-width: 1.2px; -fx-border-radius: 14px; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.35), 10, 0, 0, 2);");
+
+            HBox headerRow = new HBox(8);
+            headerRow.setAlignment(Pos.CENTER_LEFT);
+            String headerTitle = "Student".equalsIgnoreCase(currentMode) ? "AI SOLUTION & EXPLANATION" : "AI FIX & EXPLANATION";
+            Label titleLabel = new Label(headerTitle);
+            titleLabel.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 11.5px; -fx-font-weight: bold;");
+
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+
+            Label chevronLabel = new Label("⌃");
+            chevronLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px; -fx-font-weight: bold; -fx-cursor: hand;");
+
+            VBox renderedContent = MarkdownRenderer.render(text, false, followUpPrompt -> {
+                userInput.setText(followUpPrompt);
+                sendMessage();
+            });
+            renderedContent.setFillWidth(true);
+            renderedContent.prefWidthProperty().bind(aiCard.widthProperty().subtract(32));
+            renderedContent.maxWidthProperty().bind(aiCard.widthProperty().subtract(32));
+
+            headerRow.setOnMouseClicked(e -> {
+                boolean vis = renderedContent.isVisible();
+                renderedContent.setVisible(!vis);
+                renderedContent.setManaged(!vis);
+                chevronLabel.setText(vis ? "⌄" : "⌃");
+            });
+
+            headerRow.getChildren().addAll(titleLabel, spacer, chevronLabel);
+            aiCard.getChildren().addAll(headerRow, renderedContent);
+            bubbleContainer.getChildren().add(aiCard);
         }
 
-        // Render with Rich Markdown Block Renderer and 1-Click Interactive Follow-up Suggestion Chips
-        VBox renderedContent = MarkdownRenderer.render(text, isUser, followUpPrompt -> {
-            userInput.setText(followUpPrompt);
-            sendMessage();
-        });
-        renderedContent.setFillWidth(true);
-        renderedContent.prefWidthProperty().bind(messageBox.widthProperty().subtract(32));
-        renderedContent.maxWidthProperty().bind(messageBox.widthProperty().subtract(32));
-
-        messageBox.getChildren().add(renderedContent);
-
-        bubbleContainer.getChildren().addAll(senderLabel, messageBox);
         chatBox.getChildren().add(bubbleContainer);
 
         // Scroll to bottom and lock hvalue strictly to 0 after layout pass
@@ -1993,8 +2062,8 @@ public class ChatController {
         isSideDocked = true;
 
         if (btnSideDock != null) {
-            btnSideDock.setText("🗗 Standard");
-            btnSideDock.setStyle("-fx-background-color: #1a73e8; -fx-text-fill: #ffffff; -fx-background-radius: 12; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 4 8;");
+            btnSideDock.setText("🗗");
+            btnSideDock.setStyle("-fx-background-color: #1e2636; -fx-text-fill: #38bdf8; -fx-background-radius: 10px; -fx-border-color: #2e3a52; -fx-border-radius: 10px; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 4 9;");
         }
 
         // 1. Actively snap all background windows to left 72%
@@ -2056,8 +2125,8 @@ public class ChatController {
             } catch (Exception ignored) {}
 
             if (btnSideDock != null) {
-                btnSideDock.setText("🗔 Dock");
-                btnSideDock.setStyle("-fx-background-color: #2b2c2f; -fx-text-fill: #c58af9; -fx-background-radius: 12; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 4 8;");
+                btnSideDock.setText("🗔");
+                btnSideDock.setStyle("-fx-background-color: #1e2636; -fx-text-fill: #c084fc; -fx-background-radius: 10px; -fx-border-color: #2e3a52; -fx-border-radius: 10px; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 4 9;");
             }
         }
     }
@@ -2285,6 +2354,23 @@ public class ChatController {
                 stage.toFront();
                 stage.requestFocus();
             }
+            // Keep the Captured Snippet card visible at the top of the panel AND immediately stream the AI Fix & Explanation!
+            if (currentConversation == null) {
+                createNewChat();
+            }
+            Path snipPath = capturedFile.toPath();
+            attachedFilePath = null; // Clear pending attachment so pressing Enter later won't duplicate
+            String historyContext = buildHistoryContext();
+            String autoPrompt = (userInput.getText() != null && !userInput.getText().trim().isEmpty())
+                ? userInput.getText().trim()
+                : ("Developer".equalsIgnoreCase(currentMode)
+                    ? "Identify the exception/issue in this snippet and provide the recommended fix."
+                    : "Explain and solve what is shown in this captured snippet step by step.");
+            userInput.clear();
+            currentConversation.addMessage("You", "[Captured Snippet]", snipPath.toUri().toString());
+            saveConversationsLocally();
+            if (loggedInUserId != null) syncConversationToBackend(currentConversation);
+            sendImageDirectOrFallback(snipPath, autoPrompt, historyContext);
             userInput.requestFocus();
         });
         overlay.show();
@@ -2392,15 +2478,15 @@ public class ChatController {
     @FXML
     private void toggleStudentMode() {
         currentMode = "Student";
-        btnStudent.setStyle("-fx-background-color: #1a73e8; -fx-text-fill: #ffffff; -fx-background-radius: 15; -fx-cursor: hand;");
-        btnDeveloper.setStyle("-fx-background-color: #2b2c2f; -fx-text-fill: #cccccc; -fx-background-radius: 15; -fx-cursor: hand;");
+        btnStudent.setStyle("-fx-background-color: linear-gradient(to right, #06b6d4, #22d3ee); -fx-text-fill: #ffffff; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 19px; -fx-padding: 6 16; -fx-cursor: hand; -fx-effect: dropshadow(three-pass-box, rgba(34,211,238,0.45), 10, 0, 0, 0);");
+        btnDeveloper.setStyle("-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 19px; -fx-padding: 6 16; -fx-cursor: hand;");
     }
 
     @FXML
     private void toggleDeveloperMode() {
         currentMode = "Developer";
-        btnDeveloper.setStyle("-fx-background-color: #1a73e8; -fx-text-fill: #ffffff; -fx-background-radius: 15; -fx-cursor: hand;");
-        btnStudent.setStyle("-fx-background-color: #2b2c2f; -fx-text-fill: #cccccc; -fx-background-radius: 15; -fx-cursor: hand;");
+        btnDeveloper.setStyle("-fx-background-color: linear-gradient(to right, #06b6d4, #22d3ee); -fx-text-fill: #ffffff; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 19px; -fx-padding: 6 16; -fx-cursor: hand; -fx-effect: dropshadow(three-pass-box, rgba(34,211,238,0.45), 10, 0, 0, 0);");
+        btnStudent.setStyle("-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 19px; -fx-padding: 6 16; -fx-cursor: hand;");
     }
 
     private String escapeJson(String raw) {
